@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SO‘ZDON</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10172a;color:white;
+ font-family:Arial;text-align:center;
+ padding:25px 15px;
+}
+h1{color:#55d6ff;font-size:36px}
+.card{
+ background:#1d2942;padding:25px;
+ border-radius:22px;max-width:420px;
+ margin:25px auto;
+}
+button{
+ background:#168cff;color:white;
+ border:0;padding:15px;margin:7px;
+ border-radius:12px;font-size:17px;
+ width:85%;cursor:pointer;
+}
+#letters button{width:48px;padding:14px 0}
+input{
+ padding:14px;border-radius:10px;
+ border:0;font-size:20px;text-align:center;
+ width:90%;margin:15px 0;
+}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>SO‘ZDON</h1>
+<p>Bilimingizni sinab ko‘ring!</p>
+
+<div class="card" id="menu">
+<h2>Tilni tanlang</h2>
+<button onclick="start('uz')">🇺🇿 O‘zbekcha</button>
+<button onclick="start('tj')">🇹🇯 Тоҷикӣ</button>
+<button onclick="start('ru')">🇷🇺 Русский</button>
+</div>
+
+<div class="card hidden" id="game">
+<h3 id="level">1-DARAJA</h3>
+<p id="score">Ball: 0</p>
+<h2 id="question">SO‘Z TOPING</h2>
+<div id="letters"></div>
+<input id="answer" placeholder="Javobni yozing">
+<button onclick="check()">TEKSHIRISH</button>
+<p id="result"></p>
+<button onclick="next()">KEYINGI SO‘Z</button>
+</div>
+
+<script>
+const words={
+ uz:["OLMA","KITOB","MAKTAB","DAFTAR","QALAM","DARAХT","QUYOSH","DO‘ST"],
+ tj:["МОДАР","КИТОБ","МАКТАБ","ОФТОБ","ДӮСТ","ОБ"],
+ ru:["МОРЕ","КНИГА","ШКОЛА","СОЛНЦЕ","ДРУГ","ДОМ"]
+};
+let lang="uz",level=1,score=0,index=0,correct=false;
+
+function start(l){
+ lang=l;level=1;score=0;index=0;
+ document.getElementById("menu").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ show();
+}
+function show(){
+ let list=words[lang];
+ let word=list[index%list.length];
+ document.getElementById("level").innerText=level+"-DARAJA";
+ document.getElementById("score").innerText="Ball: "+score;
+ document.getElementById("question").innerText="Harflarni tartiblang";
+ document.getElementById("answer").value="";
+ document.getElementById("result").innerText="";
+ document.getElementById("letters").innerHTML="";
+ correct=false;
+ let shuffled=word.split("").sort(()=>Math.random()-.5);
+ shuffled.forEach(x=>{
+ let b=document.createElement("button");
+ b.innerText=x;
+ b.onclick=()=>document.getElementById("answer").value+=x;
+ document.getElementById("letters").appendChild(b);
+ });
+ window.current=word;
+}
+function check(){
+ let a=document.getElementById("answer").value.trim().toUpperCase();
+ if(a===window.current&&!correct){
+ score+=10;correct=true;
+ document.getElementById("result").innerText="🎉 Barakalla! To‘g‘ri!";
+ document.getElementById("score").innerText="Ball: "+score;
+ }else if(!correct){
+ document.getElementById("result").innerText="❌ Qayta urinib ko‘ring!";
+ }
+}
+function next(){
+ if(!correct){document.getElementById("result").innerText="Avval so‘zni toping!";return;}
+ index++;level++;
+ show();
+}
+</script>
+</body>
+  </html>
