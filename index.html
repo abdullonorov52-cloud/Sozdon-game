@@ -4,104 +4,681 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SO‘ZDON</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#10172a;color:white;
- font-family:Arial;text-align:center;
- padding:25px 15px;
+ margin:0;
+ min-height:100vh;
+ background:linear-gradient(160deg,#07152e,#142d50,#10172a);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ padding:15px;
 }
-h1{color:#55d6ff;font-size:36px}
+h1{color:#65dcff;font-size:38px;margin:12px}
+h2{color:#e4f7ff}
+p{line-height:1.5}
 .card{
- background:#1d2942;padding:25px;
- border-radius:22px;max-width:420px;
- margin:25px auto;
+ background:rgba(29,48,77,.96);
+ padding:22px 15px;
+ border-radius:22px;
+ max-width:450px;
+ margin:18px auto;
+ box-shadow:0 8px 25px #0005;
+ border:1px solid #ffffff20;
 }
 button{
- background:#168cff;color:white;
- border:0;padding:15px;margin:7px;
- border-radius:12px;font-size:17px;
- width:85%;cursor:pointer;
+ background:linear-gradient(120deg,#168cff,#2364c9);
+ color:white;border:0;
+ padding:14px;margin:6px;
+ border-radius:13px;
+ font-size:16px;
+ cursor:pointer;
 }
-#letters button{width:48px;padding:14px 0}
-input{
- padding:14px;border-radius:10px;
- border:0;font-size:20px;text-align:center;
- width:90%;margin:15px 0;
+.menuBtn{width:90%}
+.hidden{display:none!important}
+.small{font-size:13px;color:#b9d8f4}
+#snow{
+ position:fixed;inset:0;
+ pointer-events:none;overflow:hidden;
+ z-index:10;
 }
-.hidden{display:none}
+.snowflake{
+ position:absolute;top:-25px;color:white;
+ animation:fall linear infinite;
+ opacity:.8;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(360deg)}
+}
+#answerBox{
+ min-height:55px;
+ background:#0c1c35;
+ border:2px dashed #65ddff;
+ border-radius:13px;
+ padding:12px;
+ font-size:23px;
+ letter-spacing:3px;
+ margin:15px 0;
+ overflow-wrap:anywhere;
+}
+#letters{
+ display:grid;
+ grid-template-columns:repeat(var(--cols,5),1fr);
+ gap:6px;
+ margin:18px auto;
+ max-width:380px;
+}
+.letter{
+ width:100%;
+ min-width:0;
+ height:49px;
+ padding:0;
+ margin:0;
+ font-size:19px;
+ font-weight:bold;
+ background:#e6f6ff;
+ color:#12345b;
+ border:2px solid #bceaff;
+ border-radius:10px;
+}
+.letter.selected{
+ background:#50d5a5;
+ color:#082c30;
+ opacity:.5;
+}
+#result{font-weight:bold;min-height:28px}
+.news{
+ background:#102442;
+ padding:15px;
+ border-radius:14px;
+ margin:12px 0;
+ text-align:left;
+ border-left:4px solid #58d5ff;
+}
+.stat{
+ display:inline-block;
+ background:#102442;
+ padding:12px;
+ border-radius:12px;
+ margin:5px;
+}
+#hint{color:#a9dcff}
 </style>
 </head>
-<body>
-<h1>SO‘ZDON</h1>
-<p>Bilimingizni sinab ko‘ring!</p>
 
-<div class="card" id="menu">
-<h2>Tilni tanlang</h2>
-<button onclick="start('uz')">🇺🇿 O‘zbekcha</button>
-<button onclick="start('tj')">🇹🇯 Тоҷикӣ</button>
-<button onclick="start('ru')">🇷🇺 Русский</button>
+<body>
+
+<div id="snow"></div>
+
+<h1>❄️ SO‘ZDON</h1>
+<p id="subtitle">Bilimingizni sinab ko‘ring!</p>
+
+<!-- TIL TANLASH -->
+<div class="card" id="language">
+<h2 id="welcome">SO‘ZDON botiga xush kelibsiz! 🎄</h2>
+<p id="stable">Bot barqaror ishlayapti.</p>
+<p>🌍 O‘yin tilini tanlang</p>
+
+<button class="menuBtn" onclick="start('uz')">🇺🇿 O‘zbekcha</button>
+<button class="menuBtn" onclick="start('tj')">🇹🇯 Тоҷикӣ</button>
+<button class="menuBtn" onclick="start('ru')">🇷🇺 Русский</button>
+<button class="menuBtn" onclick="start('en')">🇬🇧 English</button>
 </div>
 
+<!-- KANAL -->
+<div class="card hidden" id="channel">
+<h2 id="channelTitle">📢 Kanalimizga qo‘shiling</h2>
+<p id="channelText">O‘yinga kirish uchun kanalimizga obuna bo‘ling!</p>
+<button class="menuBtn" onclick="joinChannel()" id="joinBtn">📢 Kanalga qo‘shilish</button>
+<button class="menuBtn" onclick="continueGame()" id="continueBtn">Davom etish</button>
+<p class="small" id="channelInfo">
+https://t.me/matrang_n_011
+</p>
+</div>
+
+<!-- ASOSIY MENYU -->
+<div class="card hidden" id="mainMenu">
+<h2 id="menuTitle">🎄 Asosiy menyu</h2>
+<button class="menuBtn" onclick="showGame()" id="playBtn">🎮 O‘yinni boshlash</button>
+<button class="menuBtn" onclick="showNews()" id="newsBtn">📰 Yangiliklar</button>
+<button class="menuBtn" onclick="showProfile()" id="profileBtn">👤 Mening profilim</button>
+<button class="menuBtn" onclick="showLevels()" id="levelsBtn">🏆 Darajalar</button>
+<button class="menuBtn" onclick="showSettings()" id="settingsBtn">⚙️ Sozlamalar</button>
+</div>
+
+<!-- O‘YIN -->
 <div class="card hidden" id="game">
-<h3 id="level">1-DARAJA</h3>
+<h2 id="stage">❄️ QISH</h2>
+<h3 id="level">1-bosqich</h3>
 <p id="score">Ball: 0</p>
-<h2 id="question">SO‘Z TOPING</h2>
+<p id="difficulty">Oson</p>
+<h3 id="question">Harflardan so‘z yasang</h3>
+<p id="hint"></p>
+
+<div id="answerBox"></div>
 <div id="letters"></div>
-<input id="answer" placeholder="Javobni yozing">
-<button onclick="check()">TEKSHIRISH</button>
+
+<button onclick="clearAnswer()" id="clearBtn">↩️ Tozalash</button>
+<button onclick="check()" id="checkBtn">✅ Tekshirish</button>
 <p id="result"></p>
-<button onclick="next()">KEYINGI SO‘Z</button>
+<button onclick="next()" id="nextBtn" class="hidden">Keyingi so‘z ➡️</button>
+<button onclick="back()" id="backBtn">⬅️ Menyu</button>
+</div>
+
+<!-- YANGILIKLAR -->
+<div class="card hidden" id="news">
+<h2 id="newsTitle">📰 SO‘ZDON yangiliklari</h2>
+<div id="newsContent"></div>
+<button class="menuBtn" onclick="back()" id="newsBack">⬅️ Orqaga</button>
+</div>
+
+<!-- PROFIL -->
+<div class="card hidden" id="profile">
+<h2 id="profileTitle">👤 Mening profilim</h2>
+<div class="stat">🏆 <span id="profileScore">0</span></div>
+<div class="stat">⭐ <span id="profileLevel">1</span></div>
+<p id="profileName">SO‘ZDON o‘yinchisi 🎄</p>
+<button class="menuBtn" onclick="back()" id="profileBack">⬅️ Orqaga</button>
+</div>
+
+<!-- DARAJALAR -->
+<div class="card hidden" id="levels">
+<h2 id="levelsTitle">🏆 Darajalar</h2>
+<div id="levelsContent"></div>
+<button class="menuBtn" onclick="back()" id="levelsBack">⬅️ Orqaga</button>
+</div>
+
+<!-- SOZLAMALAR -->
+<div class="card hidden" id="settings">
+<h2 id="settingsTitle">⚙️ Sozlamalar</h2>
+<button class="menuBtn" onclick="changeLanguage()" id="changeLang">🌍 Tilni o‘zgartirish</button>
+<button class="menuBtn" onclick="back()" id="settingsBack">⬅️ Orqaga</button>
 </div>
 
 <script>
-const words={
- uz:["OLMA","KITOB","MAKTAB","DAFTAR","QALAM","DARAХT","QUYOSH","DO‘ST"],
- tj:["МОДАР","КИТОБ","МАКТАБ","ОФТОБ","ДӮСТ","ОБ"],
- ru:["МОРЕ","КНИГА","ШКОЛА","СОЛНЦЕ","ДРУГ","ДОМ"]
+
+/* TARJIMALAR */
+
+const T={
+uz:{
+welcome:"SO‘ZDON botiga xush kelibsiz! 🎄",
+stable:"Bot barqaror ishlayapti.",
+menu:"🎄 Asosiy menyu",
+play:"🎮 O‘yinni boshlash",
+news:"📰 Yangiliklar",
+profile:"👤 Mening profilim",
+levels:"🏆 Darajalar",
+settings:"⚙️ Sozlamalar",
+question:"Harflardan so‘z yasang",
+score:"Ball",
+level:"Bosqich",
+easy:"Oson",
+medium:"O‘rtacha",
+hard:"Qiyin",
+veryhard:"Juda qiyin",
+correct:"🎉 Barakalla! Oldinga! Yangi bosqich seni kutmoqda!",
+wrong:"❌ Xato! Yana urinib ko‘ring.",
+clear:"↩️ Tozalash",
+check:"✅ Tekshirish",
+next:"Keyingi so‘z ➡️",
+back:"⬅️ Orqaga",
+stages:["❄️ QISH","🎄 YANGI YIL","🌟 O‘RTACHA","🔥 QIYIN","💎 JUDA QIYIN"],
+channel:"📢 Kanalimizga qo‘shiling",
+channelText:"O‘yinga kirish uchun kanalimizga obuna bo‘ling!",
+join:"📢 Kanalga qo‘shilish",
+continue:"Davom etish",
+channelInfo:"Kanal havolasini sozlash kerak.",
+newsItems:[
+["🎄 Yangi yil yangiligi","SO‘ZDON'da Yangi yil kayfiyati boshlandi!"],
+["❄️ Qishki bosqich","Yangi qishki topshiriqlar qo‘shildi."],
+["🏆 Yangi darajalar","Endi yanada qiyin topshiriqlar mavjud."]
+],
+levelsList:["❄️ Qish — Oson","🎄 Yangi yil — Oson","🌟 O‘rtacha","🔥 Qiyin","💎 Juda qiyin"],
+player:"SO‘ZDON o‘yinchisi 🎄"
+},
+tj:{
+welcome:"Хуш омадед ба SO‘ZDON! 🎄",
+stable:"Бот устувор кор мекунад.",
+menu:"🎄 Менюи асосӣ",
+play:"🎮 Оғози бозӣ",
+news:"📰 Хабарҳо",
+profile:"👤 Профили ман",
+levels:"🏆 Марҳилаҳо",
+settings:"⚙️ Танзимот",
+question:"Аз ҳарфҳо калима созед",
+score:"Хол",
+level:"Марҳила",
+easy:"Осон",
+medium:"Миёна",
+hard:"Душвор",
+veryhard:"Хеле душвор",
+correct:"🎉 Офарин! Ба пеш! Марҳилаи нав туро интизор аст!",
+wrong:"❌ Нодуруст! Боз кӯшиш кунед.",
+clear:"↩️ Пок кардан",
+check:"✅ Санҷидан",
+next:"Калимаи нав ➡️",
+back:"⬅️ Бозгашт",
+stages:["❄️ ЗИМИСТОН","🎄 СОЛИ НАВ","🌟 МИЁНА","🔥 ДУШВОР","💎 ХЕЛЕ ДУШВОР"],
+channel:"📢 Ба канали мо ҳамроҳ шавед",
+channelText:"Барои бозӣ ба канал обуна шавед!",
+join:"📢 Ҳамроҳ шудан",
+continue:"Идома",
+channelInfo:"Истиноди канал бояд танзим шавад.",
+newsItems:[
+["🎄 Хабари соли нав","Дар SO‘ZDON фазои соли нав оғоз шуд!"],
+["❄️ Марҳилаи зимистона","Супоришҳои нави зимистона илова шуданд."],
+["🏆 Марҳилаҳои нав","Супоришҳои душвортар дастрасанд."]
+],
+levelsList:["❄️ Зимистон — Осон","🎄 Соли нав — Осон","🌟 Миёна","🔥 Душвор","💎 Хеле душвор"],
+player:"Бозигари SO‘ZDON 🎄"
+},
+ru:{
+welcome:"Добро пожаловать в SO‘ZDON! 🎄",
+stable:"Бот работает стабильно.",
+menu:"🎄 Главное меню",
+play:"🎮 Начать игру",
+news:"📰 Новости",
+profile:"👤 Мой профиль",
+levels:"🏆 Уровни",
+settings:"⚙️ Настройки",
+question:"Составьте слово из букв",
+score:"Очки",
+level:"Уровень",
+easy:"Легко",
+medium:"Средне",
+hard:"Сложно",
+veryhard:"Очень сложно",
+correct:"🎉 Молодец! Вперёд! Тебя ждёт новый уровень!",
+wrong:"❌ Ошибка! Попробуйте ещё раз.",
+clear:"↩️ Очистить",
+check:"✅ Проверить",
+next:"Следующее слово ➡️",
+back:"⬅️ Назад",
+stages:["❄️ ЗИМА","🎄 НОВЫЙ ГОД","🌟 СРЕДНИЙ","🔥 СЛОЖНЫЙ","💎 ОЧЕНЬ СЛОЖНЫЙ"],
+channel:"📢 Подпишитесь на канал",
+channelText:"Чтобы играть, подпишитесь на наш канал!",
+join:"📢 Подписаться",
+continue:"Продолжить",
+channelInfo:"Необходимо настроить ссылку канала.",
+newsItems:[
+["🎄 Новогодняя новость","В SO‘ZDON началась новогодняя атмосфера!"],
+["❄️ Зимний уровень","Добавлены новые зимние задания."],
+["🏆 Новые уровни","Теперь доступны более сложные задания."]
+],
+levelsList:["❄️ Зима — Легко","🎄 Новый год — Легко","🌟 Средний","🔥 Сложный","💎 Очень сложный"],
+player:"Игрок SO‘ZDON 🎄"
+},
+en:{
+welcome:"Welcome to SO‘ZDON! 🎄",
+stable:"The bot is running smoothly.",
+menu:"🎄 Main menu",
+play:"🎮 Start game",
+news:"📰 News",
+profile:"👤 My profile",
+levels:"🏆 Levels",
+settings:"⚙️ Settings",
+question:"Make a word from the letters",
+score:"Points",
+level:"Level",
+easy:"Easy",
+medium:"Medium",
+hard:"Hard",
+veryhard:"Very hard",
+correct:"🎉 Well done! Keep going! A new level awaits you!",
+wrong:"❌ Incorrect! Try again.",
+clear:"↩️ Clear",
+check:"✅ Check",
+next:"Next word ➡️",
+back:"⬅️ Back",
+stages:["❄️ WINTER","🎄 NEW YEAR","🌟 MEDIUM","🔥 HARD","💎 VERY HARD"],
+channel:"📢 Join our channel",
+channelText:"Subscribe to our channel to play!",
+join:"📢 Join channel",
+continue:"Continue",
+channelInfo:"The channel link needs to be configured.",
+newsItems:[
+["🎄 New Year news","The New Year celebration has started in SO‘ZDON!"],
+["❄️ Winter level","New winter challenges have been added."],
+["🏆 New levels","More difficult challenges are now available."]
+],
+levelsList:["❄️ Winter — Easy","🎄 New Year — Easy","🌟 Medium","🔥 Hard","💎 Very hard"],
+player:"SO‘ZDON player 🎄"
+}
 };
-let lang="uz",level=1,score=0,index=0,correct=false;
+
+/* SO‘ZLAR */
+
+const words={
+uz:[
+["QOR","MUZ","QISH","QORLI","SOVUQ"],
+["ARCHA","SOVGA","BAYRAM","CHIROQ","QORBOBO"],
+["KITOB","MAKTAB","DAFTAR","QUYOSH","BULUT"],
+["QORBO‘RON","MUZLAGAN","YULDUZLAR","QORPARDA"],
+["MOJIZAKOR","BAYRAMONA","SOVGALARIM"]
+],
+tj:[
+["БАРФ","ЯХ","САРД","ЗИМИСТОН","ОБ"],
+["АРЧА","ТУҲФА","ИД","ЧАРОҒ","БАРФАК"],
+["КИТОБ","МАКТАБ","ОФТОБ","МОДАР"],
+["БАРФБОРИ","ЗИМИСТОНӢ","САРМОЗАДА"],
+["МУЪҶИЗА","ТАБРИКОТ","БАРФАКБОРӢ"]
+],
+ru:[
+["СНЕГ","ЛЁД","ЗИМА","ХОЛОД","ДОМ"],
+["ЁЛКА","ПОДАРОК","ПРАЗДНИК","ОГОНЬКИ"],
+["КНИГА","ШКОЛА","СОЛНЦЕ","ОБЛАКО"],
+["СНЕГОПАД","СНЕЖИНКА","МОРОЗИЛКА"],
+["ВОЛШЕБСТВО","ПОЗДРАВЛЕНИЕ","ПРАЗДНОВАНИЕ"]
+],
+en:[
+["SNOW","ICE","COLD","WINTER","FROST"],
+["TREE","GIFT","PARTY","LIGHTS","SANTA"],
+["BOOK","SCHOOL","SUN","CLOUD","FRIEND"],
+["SNOWFALL","SNOWMAN","HOLIDAY","DECORATION"],
+["CELEBRATION","WONDERLAND","CHRISTMAS"]
+]
+};
+
+let lang="uz";
+let level=1;
+let score=0;
+let index=0;
+let current="";
+let selected="";
+let correct=false;
+let selectedButtons=[];
+
+const channelLink="KANAL_HAVOLASINI_SHU_YERGA_QOYING";
+
+const saved=JSON.parse(localStorage.getItem("sozdonSave")||"null");
+
+if(saved){
+ lang=saved.lang||"uz";
+ level=saved.level||1;
+ score=saved.score||0;
+ index=saved.index||0;
+}
+
+/* EKRANLAR */
+
+function hideAll(){
+ document.querySelectorAll(".card").forEach(x=>x.classList.add("hidden"));
+}
+
+function save(){
+ localStorage.setItem("sozdonSave",JSON.stringify({
+ lang,level,score,index
+ }));
+}
 
 function start(l){
- lang=l;level=1;score=0;index=0;
- document.getElementById("menu").classList.add("hidden");
+ lang=l;
+ if(saved && saved.lang===l){
+  level=saved.level||1;
+  score=saved.score||0;
+  index=saved.index||0;
+ }else{
+  level=1;score=0;index=0;
+ }
+ save();
+ applyLanguage();
+ hideAll();
+ document.getElementById("channel").classList.remove("hidden");
+}
+
+function applyLanguage(){
+ let t=T[lang];
+ document.getElementById("welcome").innerText=t.welcome;
+ document.getElementById("stable").innerText=t.stable;
+ document.getElementById("menuTitle").innerText=t.menu;
+ document.getElementById("playBtn").innerText=t.play;
+ document.getElementById("newsBtn").innerText=t.news;
+ document.getElementById("profileBtn").innerText=t.profile;
+ document.getElementById("levelsBtn").innerText=t.levels;
+ document.getElementById("settingsBtn").innerText=t.settings;
+ document.getElementById("question").innerText=t.question;
+ document.getElementById("channelTitle").innerText=t.channel;
+ document.getElementById("channelText").innerText=t.channelText;
+ document.getElementById("joinBtn").innerText=t.join;
+ document.getElementById("continueBtn").innerText=t.continue;
+ document.getElementById("channelInfo").innerText=t.channelInfo;
+ document.getElementById("newsTitle").innerText=t.news;
+ document.getElementById("profileTitle").innerText=t.profile;
+ document.getElementById("levelsTitle").innerText=t.levels;
+ document.getElementById("settingsTitle").innerText=t.settings;
+ document.getElementById("changeLang").innerText="🌍 "+t.settings;
+ document.getElementById("profileName").innerText=t.player;
+ document.getElementById("newsBack").innerText=t.back;
+ document.getElementById("profileBack").innerText=t.back;
+ document.getElementById("levelsBack").innerText=t.back;
+ document.getElementById("settingsBack").innerText=t.back;
+ document.getElementById("backBtn").innerText=t.back;
+
+ document.getElementById("newsContent").innerHTML=
+ t.newsItems.map(n=>`<div class="news"><h3>${n[0]}</h3><p>${n[1]}</p></div>`).join("");
+
+ document.getElementById("levelsContent").innerHTML=
+ t.levelsList.map(x=>`<p>${x}</p>`).join("");
+}
+
+function continueGame(){
+ hideAll();
+ document.getElementById("mainMenu").classList.remove("hidden");
+}
+
+function joinChannel(){
+ if(channelLink.includes("KANAL_HAVOLASI")){
+  alert("Avval kod ichidagi channelLink joyiga kanal havolasini kiriting.");
+  return;
+ }
+ window.open(channelLink,"_blank");
+}
+
+function back(){
+ hideAll();
+ document.getElementById("mainMenu").classList.remove("hidden");
+}
+
+function showGame(){
+ hideAll();
  document.getElementById("game").classList.remove("hidden");
- show();
+ showWord();
 }
-function show(){
- let list=words[lang];
- let word=list[index%list.length];
- document.getElementById("level").innerText=level+"-DARAJA";
- document.getElementById("score").innerText="Ball: "+score;
- document.getElementById("question").innerText="Harflarni tartiblang";
- document.getElementById("answer").value="";
- document.getElementById("result").innerText="";
- document.getElementById("letters").innerHTML="";
+
+function showNews(){
+ hideAll();
+ document.getElementById("news").classList.remove("hidden");
+}
+
+function showProfile(){
+ hideAll();
+ document.getElementById("profile").classList.remove("hidden");
+ document.getElementById("profileScore").innerText=score;
+ document.getElementById("profileLevel").innerText=level;
+}
+
+function showLevels(){
+ hideAll();
+ document.getElementById("levels").classList.remove("hidden");
+}
+
+function showSettings(){
+ hideAll();
+ document.getElementById("settings").classList.remove("hidden");
+}
+
+function changeLanguage(){
+ hideAll();
+ document.getElementById("language").classList.remove("hidden");
+}
+
+/* QIYINLIK DARAJASI */
+
+function getStage(){
+ if(level<=5)return 0;
+ if(level<=10)return 1;
+ if(level<=15)return 2;
+ if(level<=20)return 3;
+ return 4;
+}
+
+function getDifficulty(){
+ let t=T[lang];
+ if(level<=10)return t.easy;
+ if(level<=20)return t.medium;
+ if(level<=30)return t.hard;
+ return t.veryhard;
+}
+
+/* HARFLAR */
+
+function showWord(){
+ let stage=getStage();
+ let list=words[lang][stage];
+
+ current=list[index%list.length];
+ selected="";
  correct=false;
- let shuffled=word.split("").sort(()=>Math.random()-.5);
- shuffled.forEach(x=>{
- let b=document.createElement("button");
- b.innerText=x;
- b.onclick=()=>document.getElementById("answer").value+=x;
- document.getElementById("letters").appendChild(b);
+ selectedButtons=[];
+
+ let t=T[lang];
+
+ document.getElementById("stage").innerText=t.stages[stage];
+ document.getElementById("level").innerText=t.level+": "+level;
+ document.getElementById("score").innerText=t.score+": "+score;
+ document.getElementById("difficulty").innerText=getDifficulty();
+ document.getElementById("question").innerText=t.question;
+ document.getElementById("answerBox").innerText="";
+ document.getElementById("result").innerText="";
+ document.getElementById("nextBtn").classList.add("hidden");
+ document.getElementById("clearBtn").innerText=t.clear;
+ document.getElementById("checkBtn").innerText=t.check;
+ document.getElementById("nextBtn").innerText=t.next;
+
+ let letters=current.split("");
+
+ let extra=0;
+ if(level<=5)extra=0;
+ else if(level<=10)extra=1;
+ else if(level<=15)extra=2;
+ else if(level<=20)extra=4;
+ else if(level<=30)extra=8;
+ else extra=15;
+
+ const alphabet={
+ uz:"ABDEFGHIJKLMNOPQRSTUVWXYZ",
+ tj:"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЧШЭЮЯ",
+ ru:"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЭЮЯ",
+ en:"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+ };
+
+ for(let i=0;i<extra;i++){
+  let a=alphabet[lang];
+  letters.push(a[Math.floor(Math.random()*a.length)]);
+ }
+
+ letters.sort(()=>Math.random()-.5);
+
+ /* 30-BOSQICHDAN KEYIN KATTA LABIRINT */
+
+ let maze=level>30;
+ let cols=maze?7:5;
+
+ if(level>40)cols=8;
+ if(level>50)cols=9;
+
+ let target=maze?Math.max(49,letters.length):letters.length;
+ while(letters.length<target){
+  let a=alphabet[lang];
+  letters.push(a[Math.floor(Math.random()*a.length)]);
+ }
+
+ letters.sort(()=>Math.random()-.5);
+
+ let box=document.getElementById("letters");
+ box.innerHTML="";
+ box.style.setProperty("--cols",cols);
+
+ letters.forEach(letter=>{
+  let b=document.createElement("button");
+  b.className="letter";
+  b.innerText=letter;
+
+  b.onclick=()=>{
+   if(correct || b.classList.contains("selected"))return;
+
+   b.classList.add("selected");
+   selected+=letter;
+   selectedButtons.push(b);
+   document.getElementById("answerBox").innerText=selected;
+  };
+
+  box.appendChild(b);
  });
- window.current=word;
 }
+
+/* JAVOB */
+
+function clearAnswer(){
+ if(correct)return;
+ selected="";
+ selectedButtons.forEach(b=>b.classList.remove("selected"));
+ selectedButtons=[];
+ document.getElementById("answerBox").innerText="";
+}
+
 function check(){
- let a=document.getElementById("answer").value.trim().toUpperCase();
- if(a===window.current&&!correct){
- score+=10;correct=true;
- document.getElementById("result").innerText="🎉 Barakalla! To‘g‘ri!";
- document.getElementById("score").innerText="Ball: "+score;
- }else if(!correct){
- document.getElementById("result").innerText="❌ Qayta urinib ko‘ring!";
+ if(correct)return;
+
+ let t=T[lang];
+
+ if(selected===current){
+  correct=true;
+  score+=10;
+
+  document.getElementById("result").innerText=t.correct;
+  document.getElementById("score").innerText=t.score+": "+score;
+  document.getElementById("nextBtn").classList.remove("hidden");
+
+  save();
+ }else{
+  document.getElementById("result").innerText=t.wrong;
  }
 }
+
 function next(){
- if(!correct){document.getElementById("result").innerText="Avval so‘zni toping!";return;}
- index++;level++;
- show();
+ if(!correct)return;
+
+ index++;
+ level++;
+ save();
+ showWord();
 }
+
+/* QOR YOG‘ISHI */
+
+function makeSnow(){
+ const snow=document.getElementById("snow");
+
+ for(let i=0;i<30;i++){
+  let s=document.createElement("div");
+  s.className="snowflake";
+  s.innerText="❄";
+  s.style.left=Math.random()*100+"%";
+  s.style.animationDuration=(5+Math.random()*8)+"s";
+  s.style.animationDelay=Math.random()*8+"s";
+  s.style.fontSize=(10+Math.random()*15)+"px";
+  snow.appendChild(s);
+ }
+}
+makeSnow();
+
+/* BOSHLANG‘ICH HOLAT */
+
+applyLanguage();
+
 </script>
 </body>
-  </html>
+ </html>
